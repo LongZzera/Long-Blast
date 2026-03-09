@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Long Blast - Jornada e Mundos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #000;
+            color: white;
+            touch-action: none;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* ==================== TEXTURAS DE BIOMAS (CSS) ==================== */
+        .bg-plains-menu { background-color: #684D33; background-image: linear-gradient(45deg, #513A24 25%, transparent 25%, transparent 75%, #513A24 75%, #513A24), linear-gradient(45deg, #513A24 25%, transparent 25%, transparent 75%, #513A24 75%, #513A24); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-plains-game { background-color: #7D7D7D; background-image: linear-gradient(45deg, #6b6b6b 25%, transparent 25%, transparent 75%, #6b6b6b 75%, #6b6b6b), linear-gradient(45deg, #6b6b6b 25%, transparent 25%, transparent 75%, #6b6b6b 75%, #6b6b6b); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+        
+        .bg-desert-menu { background-color: #D2B48C; background-image: linear-gradient(45deg, #C2A47C 25%, transparent 25%, transparent 75%, #C2A47C 75%, #C2A47C), linear-gradient(45deg, #C2A47C 25%, transparent 25%, transparent 75%, #C2A47C 75%, #C2A47C); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-desert-game { background-color: #E2C49C; background-image: linear-gradient(45deg, #D2B48C 25%, transparent 25%, transparent 75%, #D2B48C 75%, #D2B48C), linear-gradient(45deg, #D2B48C 25%, transparent 25%, transparent 75%, #D2B48C 75%, #D2B48C); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        .bg-cave-menu { background-color: #3B444B; background-image: linear-gradient(45deg, #2A3137 25%, transparent 25%, transparent 75%, #2A3137 75%, #2A3137), linear-gradient(45deg, #2A3137 25%, transparent 25%, transparent 75%, #2A3137 75%, #2A3137); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-cave-game { background-color: #222222; background-image: linear-gradient(45deg, #1A1A1A 25%, transparent 25%, transparent 75%, #1A1A1A 75%, #1A1A1A), linear-gradient(45deg, #1A1A1A 25%, transparent 25%, transparent 75%, #1A1A1A 75%, #1A1A1A); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        .bg-nether-menu { background-color: #5A1616; background-image: linear-gradient(45deg, #421010 25%, transparent 25%, transparent 75%, #421010 75%, #421010), linear-gradient(45deg, #421010 25%, transparent 25%, transparent 75%, #421010 75%, #421010); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-nether-game { background-color: #211313; background-image: linear-gradient(45deg, #150B0B 25%, transparent 25%, transparent 75%, #150B0B 75%, #150B0B), linear-gradient(45deg, #150B0B 25%, transparent 25%, transparent 75%, #150B0B 75%, #150B0B); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        .bg-end-menu { background-color: #E6E6A8; background-image: linear-gradient(45deg, #C5C580 25%, transparent 25%, transparent 75%, #C5C580 75%, #C5C580), linear-gradient(45deg, #C5C580 25%, transparent 25%, transparent 75%, #C5C580 75%, #C5C580); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-end-game { background-color: #1A0D23; background-image: linear-gradient(45deg, #0D0612 25%, transparent 25%, transparent 75%, #0D0612 75%, #0D0612), linear-gradient(45deg, #0D0612 25%, transparent 25%, transparent 75%, #0D0612 75%, #0D0612); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        .bg-sn-menu { background-color: #FFFFFF; background-image: linear-gradient(45deg, #E0E0E0 25%, transparent 25%, transparent 75%, #E0E0E0 75%, #E0E0E0), linear-gradient(45deg, #E0E0E0 25%, transparent 25%, transparent 75%, #E0E0E0 75%, #E0E0E0); background-size: 64px 64px; background-position: 0 0, 32px 32px; color: #111; }
+        .bg-sn-game { background-color: #A0C8F0; background-image: linear-gradient(45deg, #8AB8E6 25%, transparent 25%, transparent 75%, #8AB8E6 75%, #8AB8E6), linear-gradient(45deg, #8AB8E6 25%, transparent 25%, transparent 75%, #8AB8E6 75%, #8AB8E6); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        .bg-long-menu { background-color: #222; background-image: linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111), linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111); background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+        .bg-long-game { background-color: #0A1F0A; background-image: linear-gradient(45deg, #051005 25%, transparent 25%, transparent 75%, #051005 75%, #051005), linear-gradient(45deg, #051005 25%, transparent 25%, transparent 75%, #051005 75%, #051005); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+
+        /* ==================== UI MINECRAFT ==================== */
+        .mc-gui { background-color: #c6c6c6; border: 4px solid; border-color: #ffffff #555555 #555555 #ffffff; color: #111; box-shadow: 0px 0px 15px rgba(0,0,0,0.8); }
+        .mc-btn { background-color: #c6c6c6; border: 4px solid; border-color: #ffffff #555555 #555555 #ffffff; cursor: pointer; color: #111; font-size: 1.5rem; text-shadow: 2px 2px 0px #fff; transition: filter 0.1s; }
+        .mc-btn:active, .mc-btn.active { border-color: #555555 #ffffff #ffffff #555555; background-color: #a0a0a0; text-shadow: none; }
+        .mc-btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(100%); }
+        .mc-input { background-color: #000; color: #fff; border: 2px solid #a0a0a0; padding: 10px; font-family: 'VT323', monospace; font-size: 1.5rem; width: 100%; outline: none; box-shadow: inset 4px 4px 0px rgba(0,0,0,0.5); }
+        .mc-input:focus { border-color: #fff; }
+
+        .mc-hotbar { background-color: rgba(0, 0, 0, 0.6); border: 4px solid #222; display: flex; gap: 4px; padding: 4px; box-shadow: 0px -4px 10px rgba(0,0,0,0.5); }
+        .mc-hotbar-slot { width: 80px; height: 80px; background-color: #8b8b8b; border: 4px solid; border-color: #373737 #ffffff #ffffff #373737; position: relative; display: flex; justify-content: center; align-items: center; }
+
+        /* Blocos & Tabuleiro */
+        .mc-block { box-shadow: inset -4px -4px 0px 0px rgba(0,0,0,0.4), inset 4px 4px 0px 0px rgba(255,255,255,0.4); border: 2px solid #000; box-sizing: border-box; transition: opacity 0.2s; }
+        .mat-grass { background-color: #5e8a3b; position: relative; }
+        .mat-grass::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 30%; background-color: #866043; }
+        .mat-stone { background-color: #7d7d7d; }
+        .mat-wood { background-color: #9f844d; box-shadow: inset -4px -4px 0px 0px rgba(0,0,0,0.4), inset 4px 4px 0px 0px rgba(255,255,255,0.2), inset 0 0 10px #5c4822; }
+        .mat-gold { background-color: #fcee4b; }
+        .mat-diamond { background-color: #6dedd6; box-shadow: inset -4px -4px 0px 0px rgba(0,150,150,0.6), inset 4px 4px 0px 0px rgba(255,255,255,0.8); }
+
+        #board-container { width: 320px; height: 320px; background-color: rgba(0, 0, 0, 0.4); border: 4px solid #111; box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 15px -3px rgba(0,0,0,0.5); position: relative; }
+        .board-cell { width: 40px; height: 40px; border: 1px dashed rgba(255, 255, 255, 0.05); box-sizing: border-box; float: left; }
+        .piece-container { position: relative; transform: scale(0.6); transform-origin: center; transition: opacity 0.2s; }
+        .mc-hotbar-slot.dragging .piece-container { opacity: 0; }
+        #drag-ghost { position: fixed; pointer-events: none; z-index: 1000; display: none; filter: drop-shadow(4px 4px 4px rgba(0,0,0,0.6)); }
+
+        .xp-bar-container { width: 100%; height: 12px; background-color: #000; border: 2px solid #222; position: relative; }
+        .xp-bar-fill { height: 100%; background-color: #82E529; width: 0%; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Troféus PS & Ranks */
+        .trophy-bronze { color: #CD7F32; text-shadow: 0 0 5px rgba(205,127,50,0.5); }
+        .trophy-silver { color: #C0C0C0; text-shadow: 0 0 5px rgba(192,192,192,0.5); }
+        .trophy-gold { color: #FFD700; text-shadow: 0 0 8px rgba(255,215,0,0.8); }
+        .trophy-platinum { color: #E5E4E2; text-shadow: 0 0 15px rgba(255,255,255,0.9), 0 0 5px #0ff; }
+        
+        #ps-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #111 0%, #222 100%); border: 1px solid #444; border-radius: 20px; padding: 12px 20px; display: flex; align-items: center; gap: 15px; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.8); transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: 90%; max-width: 350px; }
+        #ps-notification.show { top: 20px; }
+        
+        .rank-madeira { color: #8B4513; } .rank-pedra { color: #A0A0A0; } .rank-ferro { color: #E8E8E8; } .rank-ouro { color: #FFD700; } .rank-diamante { color: #00FFFF; text-shadow: 0 0 5px #00FFFF; } .rank-netherite { color: #4A3B4A; text-shadow: 0 0 5px #800080; }
+
+        @keyframes break { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.8; } 100% { transform: scale(0); opacity: 0; } }
+        .breaking { animation: break 0.3s forwards; }
+        @keyframes explode { 0% { background-color: #fff; transform: scale(1); } 50% { background-color: #ff3333; transform: scale(1.3); border-radius: 50%; opacity: 0.8;} 100% { background-color: #ff8800; transform: scale(0); opacity: 0; } }
+        .exploding { animation: explode 0.4s forwards; z-index: 10; border: none !important; box-shadow: none !important; }
+
+        .title-text { color: #ccc; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0px 8px 0px rgba(0,0,0,0.5); }
+        .phase-locked { opacity: 0.5; filter: grayscale(100%); cursor: not-allowed !important; }
+        
+        .avatar-btn { border: 4px solid transparent; border-radius: 8px; font-size: 2.5rem; transition: transform 0.1s; background: rgba(0,0,0,0.3); }
+        .avatar-btn.selected { border-color: #82E529; background: rgba(130, 229, 41, 0.2); transform: scale(1.1); }
+
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #555; } ::-webkit-scrollbar-thumb { background: #c6c6c6; border: 2px solid #555; }
+    </style>
+</head>
+<body id="body-bg" class="bg-plains-menu w-screen h-screen flex justify-center overflow-hidden font-sans transition-all duration-700">
+
+    <div class="w-full max-w-[400px] h-full flex flex-col relative bg-black/40 shadow-2xl overflow-hidden font-['VT323']">
+
+        <!-- Notificação -->
+        <div id="ps-notification">
+            <div id="notif-icon" class="text-4xl">🏆</div>
+            <div class="flex flex-col">
+                <span id="notif-title" class="text-[12px] text-gray-400 font-sans tracking-wide">Desbloqueado</span>
+                <span id="notif-name" class="font-bold text-white text-[16px] font-sans">Nome</span>
+            </div>
+        </div>
+
+        <!-- =================== MENUS =================== -->
+
+        <!-- Menu: Configurar Jogador -->
+        <div id="name-setup-menu" class="absolute inset-0 z-50 hidden flex-col items-center justify-center p-6 bg-black/90 transition-opacity duration-300">
+            <h1 class="text-5xl font-bold mb-6 title-text text-center leading-none">CRIAR<br>PERFIL</h1>
+            
+            <p class="text-xl mb-2 text-gray-300">Escolha o seu Avatar:</p>
+            <div class="flex flex-wrap justify-center gap-2 mb-6" id="avatar-selection-grid">
+                <!-- Injetado via JS -->
+            </div>
+
+            <p class="text-xl mb-2 text-gray-300 text-center">Qual o seu nome?</p>
+            <input type="text" id="player-name-input" class="mc-input mb-8 text-center" placeholder="O Teu Nome" maxlength="15">
+            <button class="mc-btn py-3 px-8 text-2xl font-bold text-green-800" onclick="savePlayerProfile()">COMEÇAR JORNADA</button>
+        </div>
+
+        <!-- Menu Principal -->
+        <div id="main-menu" class="absolute inset-0 z-40 hidden flex flex-col items-center justify-center p-6 bg-black/50 transition-opacity duration-300">
+            <h1 class="text-7xl font-bold mb-4 title-text tracking-widest text-center leading-none">LONG<br>BLAST</h1>
+            
+            <div class="flex items-center gap-3 mb-2 bg-black/50 px-4 py-2 rounded-full border border-gray-600">
+                <span id="main-avatar" class="text-3xl">🧑‍🌾</span>
+                <p id="welcome-msg" class="text-2xl text-yellow-400 font-bold">Olá!</p>
+            </div>
+            
+            <p class="text-lg text-white mb-8 bg-black/50 px-3 py-1 rounded">Recorde Global: <span id="main-global-record" class="text-yellow-400 font-bold">0</span></p>
+            
+            <div class="w-full flex flex-col gap-3">
+                <button class="mc-btn py-4 w-full text-2xl font-bold text-green-900 bg-green-200" onclick="showMenu('phases-menu')">MODO CAMPANHA</button>
+                <button class="mc-btn py-3 w-full text-2xl font-bold text-yellow-900 bg-yellow-200" onclick="showMenu('custom-worlds-menu')">MUNDOS LIVRES</button>
+                <button class="mc-btn py-3 w-full text-xl font-bold mt-2" onclick="openProfile()">PERFIL & TROFÉUS</button>
+            </div>
+        </div>
+
+        <!-- Menu de Perfil -->
+        <div id="profile-menu" class="absolute inset-0 z-50 hidden flex-col p-6 bg-plains-game overflow-y-auto transition-opacity duration-300">
+            <div class="flex justify-between items-center mb-4 mt-2">
+                <h2 class="text-4xl font-bold title-text">O Seu Perfil</h2>
+                <button class="mc-btn px-4 py-1 text-red-800 text-xl font-bold" onclick="showMenu('main-menu')">VOLTAR</button>
+            </div>
+            
+            <div class="mc-gui p-4 mb-4 flex flex-col gap-2 relative">
+                <button class="absolute top-2 right-2 text-sm bg-gray-800 text-white px-2 py-1 rounded border border-gray-500" onclick="editAvatarMode()">✏️ Editar Avatar</button>
+                
+                <div class="flex items-center gap-4 border-b-2 border-gray-400 pb-3">
+                    <div class="text-6xl p-2 bg-black/20 rounded border-2 border-gray-500"><span id="prof-avatar">🧑‍🌾</span></div>
+                    <div class="flex flex-col">
+                        <span id="prof-name" class="text-3xl font-bold leading-none">Nome</span>
+                        <span class="text-lg text-yellow-600 mt-1">👑 Recorde: <span id="prof-global-record">0</span></span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between text-xl mt-2">
+                    <span>Rank: <span id="prof-rank" class="font-bold">Madeira</span></span>
+                    <span><span id="prof-xp" class="text-green-700 font-bold">0</span> XP</span>
+                </div>
+                <div class="xp-bar-container mt-1 mb-1 bg-gray-800">
+                    <div id="prof-xp-bar" class="xp-bar-fill bg-blue-500"></div>
+                </div>
+                <div class="text-xs text-gray-600 text-right">Próximo Rank: <span id="prof-next-xp">500</span> XP</div>
+            </div>
+
+            <h3 class="text-2xl font-bold title-text mb-2">Coleção de Troféus</h3>
+            <div id="trophies-list" class="flex flex-col gap-2 pb-4"></div>
+        </div>
+
+        <!-- Menu de Fases -->
+        <div id="phases-menu" class="absolute inset-0 z-40 hidden flex-col items-center p-6 bg-black/60 backdrop-blur-sm transition-opacity duration-300">
+            <div class="w-full flex justify-between items-center mt-6 mb-4">
+                <h2 class="text-4xl font-bold title-text">Campanha</h2>
+                <button class="mc-btn px-3 py-1 text-red-800 font-bold text-lg" onclick="showMenu('main-menu')">VOLTAR</button>
+            </div>
+            <div id="phases-list" class="w-full flex-1 flex flex-col gap-3 overflow-y-auto mb-6 p-2 pb-10"></div>
+        </div>
+
+        <!-- =================== MUNDOS CUSTOMIZADOS =================== -->
+        
+        <!-- Menu Mundos Customizados -->
+        <div id="custom-worlds-menu" class="absolute inset-0 z-40 hidden flex-col items-center p-6 bg-desert-menu transition-opacity duration-300">
+            <h2 class="text-4xl font-bold mb-4 mt-6 title-text">Mundos Livres</h2>
+            <p class="text-sm text-gray-800 bg-white/50 px-2 rounded mb-4 text-center">Jogue sem metas. Sobreviva e faça a maior pontuação!</p>
+            
+            <div id="custom-worlds-list" class="w-full flex-1 flex flex-col gap-3 overflow-y-auto mb-4 p-2">
+                <!-- Mundos -->
+            </div>
+
+            <div class="w-full flex flex-col gap-3 pb-8">
+                <button class="mc-btn py-3 w-full font-bold text-green-800" onclick="showMenu('create-custom-world-menu')">CRIAR MUNDO</button>
+                <button class="mc-btn py-3 w-full font-bold text-red-800" onclick="showMenu('main-menu')">MENU PRINCIPAL</button>
+            </div>
+        </div>
+
+        <!-- Criar Mundo Customizado -->
+        <div id="create-custom-world-menu" class="absolute inset-0 z-50 hidden flex-col p-6 bg-desert-menu transition-opacity duration-300 overflow-y-auto">
+            <h2 class="text-4xl font-bold mb-6 mt-4 title-text text-center">Novo Mundo</h2>
+            
+            <p class="mb-2 text-gray-900 font-bold text-xl">Nome do Mundo:</p>
+            <input type="text" id="custom-world-name" class="mc-input mb-6" placeholder="Meu Mundo Incrível">
+
+            <p class="mb-2 text-gray-900 font-bold text-xl">Escolha o Tema (Bioma):</p>
+            <div id="biome-selector" class="flex flex-col gap-2 mb-6">
+                <!-- Opções de Bioma -->
+            </div>
+
+            <div class="w-full flex flex-col gap-3 pb-8 mt-auto">
+                <button class="mc-btn py-3 w-full font-bold text-green-800" onclick="createCustomWorld()">GERAR MUNDO</button>
+                <button class="mc-btn py-3 w-full font-bold text-red-800" onclick="showMenu('custom-worlds-menu')">CANCELAR</button>
+            </div>
+        </div>
+
+        <!-- =================== ÁREA DE JOGO =================== -->
+        <div id="game-area" class="flex flex-col items-center h-full w-full hidden opacity-0 transition-opacity duration-500">
+            
+            <div class="w-full bg-black/70 flex justify-between px-4 py-2 border-b-4 border-black text-xl">
+                <div class="flex flex-col">
+                    <span id="current-phase-name" class="font-bold text-gray-200 leading-none">Fase</span>
+                    <span class="text-sm text-gray-400 leading-none mt-1 hover:text-white cursor-pointer" onclick="exitGame()">⬅ Sair do Jogo</span>
+                </div>
+                <div class="text-right flex flex-col">
+                    <span class="text-yellow-400 leading-none">⭐ <span id="phase-high-score" class="text-white">0</span></span>
+                    <span class="text-xs text-green-400 mt-1 leading-none" id="phase-target-display">Meta: 500</span>
+                </div>
+            </div>
+
+            <div class="w-full px-4 pt-4 flex flex-col gap-3">
+                <div class="flex justify-between items-center bg-black/50 p-2 border-2 border-gray-600 rounded">
+                    <span class="text-xl text-green-500 font-bold">XP: <span id="score" class="text-white text-3xl">0</span></span>
+                    
+                    <div class="flex gap-2">
+                        <button id="btn-pickaxe" class="mc-btn p-1 flex items-center justify-center w-12 h-12" onclick="toggleTool('pickaxe')">
+                            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 26L20 12" stroke="#8B4513" stroke-width="4" stroke-linecap="square"/><path d="M12 8L24 20" stroke="#7D7D7D" stroke-width="4" stroke-linecap="square"/><path d="M10 10L26 4L22 18" fill="#A0A0A0"/>
+                            </svg>
+                        </button>
+                        <button id="btn-tnt" class="mc-btn p-1 flex items-center justify-center w-12 h-12" onclick="toggleTool('tnt')">
+                            <div class="w-6 h-6 bg-red-600 border border-black flex items-center justify-center relative"><div class="text-[8px] text-white font-bold bg-black px-1">TNT</div></div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="xp-bar-container"><div id="xp-bar" class="xp-bar-fill"></div></div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center w-full"><div id="board-container"></div></div>
+
+            <div class="w-full flex justify-center pb-6 pt-2 bg-gradient-to-t from-black/90 to-transparent">
+                <div class="mc-hotbar">
+                    <div class="mc-hotbar-slot" id="tray-0"></div><div class="mc-hotbar-slot" id="tray-1"></div><div class="mc-hotbar-slot" id="tray-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="drag-ghost"></div>
+
+    <div id="game-over" class="fixed inset-0 bg-red-900/90 flex flex-col items-center justify-center hidden z-50">
+        <h1 class="text-6xl text-white font-bold mb-4 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)]">VOCÊ MORREU!</h1>
+        <p class="text-2xl mb-2 text-yellow-300">Sem movimentos possíveis.</p>
+        <p class="text-xl mb-8 text-white">XP Atingido: <span id="death-score" class="font-bold text-green-400">0</span></p>
+        
+        <div class="w-full max-w-xs flex flex-col gap-4">
+            <button class="mc-btn py-3 text-xl font-bold" onclick="respawnGame()">Tentar Novamente</button>
+            <button class="mc-btn py-3 text-xl font-bold" onclick="exitGame()">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTES DE JOGO ---
+        const BOARD_SIZE = 8; const CELL_SIZE = 40; 
+        const MATERIALS = ['grass', 'stone', 'wood', 'gold', 'diamond'];
+        const TOOLS = { pickaxe: { cost: 50, radius: 0 }, tnt: { cost: 150, radius: 1 } };
+        const RAW_SHAPES = [[{r:0,c:0}], [{r:0,c:0}, {r:0,c:1}], [{r:0,c:0}, {r:1,c:0}], [{r:0,c:0}, {r:0,c:1}, {r:0,c:2}], [{r:0,c:0}, {r:1,c:0}, {r:2,c:0}], [{r:0,c:0}, {r:0,c:1}, {r:0,c:2}, {r:0,c:3}], [{r:0,c:0}, {r:1,c:0}, {r:2,c:0}, {r:3,c:0}], [{r:0,c:0}, {r:0,c:1}, {r:1,c:0}, {r:1,c:1}], [{r:0,c:0}, {r:0,c:1}, {r:0,c:2}, {r:1,c:0}, {r:2,c:0}], [{r:0,c:0}, {r:0,c:1}, {r:0,c:2}, {r:1,c:2}, {r:2,c:2}], [{r:0,c:0}, {r:0,c:1}, {r:1,c:0}], [{r:0,c:1}, {r:1,c:0}, {r:1,c:1}], [{r:0,c:0}, {r:0,c:1}, {r:0,c:2}, {r:1,c:1}, {r:2,c:1}]];
+
+        const AVATARS = ['🧑‍🌾', '🥷', '🧙‍♂️', '🧟', '🧛', '🤖', '🧝‍♀️', '👩‍🚀', '🤴', '👸'];
+
+        const PHASES_DB = [
+            { id: 'planicie', name: 'Planície', target: 500, bgMenu: 'bg-plains-menu', bgGame: 'bg-plains-game', icon: '🌳' },
+            { id: 'deserto', name: 'Deserto', target: 1000, bgMenu: 'bg-desert-menu', bgGame: 'bg-desert-game', icon: '🏜️' },
+            { id: 'caverna', name: 'Caverna', target: 2000, bgMenu: 'bg-cave-menu', bgGame: 'bg-cave-game', icon: '🦇' },
+            { id: 'nether', name: 'Nether', target: 4000, bgMenu: 'bg-nether-menu', bgGame: 'bg-nether-game', icon: '🌋' },
+            { id: 'fim', name: 'O Fim', target: 7000, bgMenu: 'bg-end-menu', bgGame: 'bg-end-game', icon: '👁️' },
+            { id: 'sn_world', name: 'SN World', target: 10000, bgMenu: 'bg-sn-menu', bgGame: 'bg-sn-game', icon: '❄️' },
+            { id: 'long_world', name: 'Long World', target: 15000, bgMenu: 'bg-long-menu', bgGame: 'bg-long-game', icon: '🌌' }
+        ];
+
+        const TROPHIES_DB = {
+            'iniciante': { id: 'iniciante', name: 'Iniciante', desc: 'Coloque o seu primeiro bloco.', type: 'bronze', icon: '🧱' },
+            'minerador': { id: 'minerador', name: 'Minerador', desc: 'Use a ferramenta Picareta.', type: 'bronze', icon: '⛏️' },
+            'demolicao': { id: 'demolicao', name: 'Demolição', desc: 'Faça uma explosão com TNT.', type: 'bronze', icon: '🧨' },
+            'construtor': { id: 'construtor', name: 'Mestre Construtor', desc: 'Limpe 20 linhas no total.', type: 'silver', icon: '📐' },
+            'viajante': { id: 'viajante', name: 'Viajante', desc: 'Desbloqueie o Deserto na Campanha.', type: 'silver', icon: '🐪' },
+            'lenda': { id: 'lenda', name: 'Lenda do Bloco', desc: 'Alcance 5000 de Recorde Global.', type: 'gold', icon: '👑' },
+            'platina': { id: 'platina', name: 'Long Blast Master', desc: 'Desbloqueie todos os outros troféus.', type: 'platinum', icon: '🏆' }
+        };
+
+        const RANKS = [ { max: 499, name: "Madeira", cls: "rank-madeira" }, { max: 1999, name: "Pedra", cls: "rank-pedra" }, { max: 4999, name: "Ferro", cls: "rank-ferro" }, { max: 9999, name: "Ouro", cls: "rank-ouro" }, { max: 24999, name: "Diamante", cls: "rank-diamante" }, { max: Infinity, name: "Netherite", cls: "rank-netherite" } ];
+
+        // --- ESTADO GLOBAL & LOCALSTORAGE ---
+        let playerProfile = JSON.parse(localStorage.getItem('longblast_profile_v3')) || {
+            name: '', avatar: '🧑‍🌾', totalXP: 0, globalRecord: 0, unlockedPhaseIndex: 0,
+            stats: { blocksPlaced: 0, linesCleared: 0, tntUsed: 0, pickaxeUsed: 0 },
+            trophies: [], phasesState: {}
+        };
+        
+        let customWorlds = JSON.parse(localStorage.getItem('longblast_custom_worlds')) || [];
+
+        // Estado do Jogo Ativo
+        let gameMode = 'phase'; // 'phase' or 'custom'
+        let currentIndex = -1; // index na PHASES_DB ou customWorlds
+        let tempAvatarSelection = '🧑‍🌾';
+        
+        let board = []; let score = 0; let trayPieces = [null, null, null]; 
+        let draggingIndex = -1; let activeTool = null; let isGameRunning = false;
+        
+        // --- INICIALIZAÇÃO ---
+        function init() {
+            createBoardCells(); setupInputEvents();
+            renderAvatarOptions();
+
+            if (!playerProfile.name) {
+                document.getElementById('name-setup-menu').classList.remove('hidden');
+            } else {
+                updateWelcomeMessage();
+                document.getElementById('main-menu').classList.remove('hidden');
+            }
+        }
+
+        // --- SISTEMA DE AVATAR & PERFIL ---
+        function renderAvatarOptions() {
+            const grid = document.getElementById('avatar-selection-grid');
+            grid.innerHTML = '';
+            AVATARS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = `avatar-btn p-2 ${tempAvatarSelection === emoji ? 'selected' : ''}`;
+                btn.innerText = emoji;
+                btn.onclick = () => {
+                    tempAvatarSelection = emoji;
+                    renderAvatarOptions();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function savePlayerProfile() {
+            const input = document.getElementById('player-name-input');
+            const name = input.value.trim();
+            if (name !== '' || playerProfile.name !== '') {
+                if(name !== '') playerProfile.name = name;
+                playerProfile.avatar = tempAvatarSelection;
+                saveProfile();
+                updateWelcomeMessage();
+                showMenu('main-menu');
+            }
+        }
+
+        function editAvatarMode() {
+            tempAvatarSelection = playerProfile.avatar;
+            renderAvatarOptions();
+            document.getElementById('name-setup-menu').classList.remove('hidden');
+            document.getElementById('profile-menu').classList.add('hidden');
+        }
+
+        function saveProfile() {
+            localStorage.setItem('longblast_profile_v3', JSON.stringify(playerProfile));
+            checkTrophyPlatina();
+            document.getElementById('main-global-record').innerText = playerProfile.globalRecord;
+        }
+
+        function updateWelcomeMessage() {
+            document.getElementById('welcome-msg').innerText = `Olá, ${playerProfile.name}!`;
+            document.getElementById('main-avatar').innerText = playerProfile.avatar;
+            document.getElementById('main-global-record').innerText = playerProfile.globalRecord;
+        }
+
+        // --- NOTIFICAÇÕES ---
+        function unlockTrophy(trophyId) {
+            if (!playerProfile.trophies.includes(trophyId)) {
+                playerProfile.trophies.push(trophyId);
+                saveProfile();
+                showNotification(TROPHIES_DB[trophyId].icon, 'Troféu Desbloqueado', TROPHIES_DB[trophyId].name, TROPHIES_DB[trophyId].type);
+            }
+        }
+        function checkTrophyPlatina() {
+            if (playerProfile.trophies.includes('platina')) return;
+            const req = Object.keys(TROPHIES_DB).filter(id => id !== 'platina');
+            if (req.every(id => playerProfile.trophies.includes(id))) unlockTrophy('platina');
+        }
+        function showNotification(iconTxt, titleTxt, nameTxt, type = 'gold') {
+            const notif = document.getElementById('ps-notification');
+            document.getElementById('notif-icon').innerText = iconTxt;
+            document.getElementById('notif-icon').className = type === 'fase' ? 'text-4xl' : `text-4xl trophy-${type}`;
+            document.getElementById('notif-name').innerText = nameTxt;
+            document.getElementById('notif-name').className = type === 'fase' ? 'font-bold text-[16px] font-sans text-green-400' : `font-bold text-[16px] font-sans trophy-${type}`;
+            document.getElementById('notif-title').innerText = titleTxt;
+            notif.classList.add('show'); setTimeout(() => notif.classList.remove('show'), 4000);
+        }
+
+        // --- MENUS DE NAVEGAÇÃO ---
+        function changeBodyBackground(bgClass) {
+            const body = document.getElementById('body-bg');
+            body.className = `w-screen h-screen flex justify-center overflow-hidden font-sans transition-all duration-700 ${bgClass}`;
+        }
+
+        function showMenu(menuId) {
+            ['name-setup-menu', 'main-menu', 'phases-menu', 'custom-worlds-menu', 'create-custom-world-menu', 'game-area', 'game-over', 'profile-menu'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            isGameRunning = false;
+
+            if (menuId === 'main-menu') changeBodyBackground('bg-plains-menu');
+            if (menuId === 'phases-menu') { changeBodyBackground('bg-plains-menu'); renderPhasesList(); }
+            if (menuId === 'custom-worlds-menu') { changeBodyBackground('bg-desert-menu'); renderCustomWorldsList(); }
+            if (menuId === 'create-custom-world-menu') { renderBiomeSelector(); }
+
+            const target = document.getElementById(menuId);
+            target.classList.remove('hidden');
+            if(menuId === 'game-area') { void target.offsetWidth; target.style.opacity = '1'; isGameRunning = true; }
+        }
+
+        function openProfile() {
+            let currentXP = playerProfile.totalXP;
+            let rank = RANKS[0]; let prevMax = 0;
+            for (let i = 0; i < RANKS.length; i++) { if (currentXP <= RANKS[i].max) { rank = RANKS[i]; break; } prevMax = RANKS[i].max; }
+            let nextXP = rank.max;
+            let progress = nextXP !== Infinity ? ((currentXP - prevMax) / (nextXP - prevMax)) * 100 : 100;
+
+            document.getElementById('prof-name').innerText = playerProfile.name;
+            document.getElementById('prof-avatar').innerText = playerProfile.avatar;
+            document.getElementById('prof-xp').innerText = playerProfile.totalXP;
+            document.getElementById('prof-global-record').innerText = playerProfile.globalRecord;
+            document.getElementById('prof-rank').innerText = rank.name;
+            document.getElementById('prof-rank').className = `font-bold ${rank.cls}`;
+            document.getElementById('prof-xp-bar').style.width = `${progress}%`;
+            document.getElementById('prof-next-xp').innerText = nextXP === Infinity ? 'MAX' : nextXP + 1;
+
+            const tList = document.getElementById('trophies-list');
+            tList.innerHTML = '';
+            Object.values(TROPHIES_DB).forEach(t => {
+                const unl = playerProfile.trophies.includes(t.id);
+                const col = t.type === 'bronze' ? '#CD7F32' : t.type === 'silver' ? '#C0C0C0' : t.type === 'gold' ? '#FFD700' : '#0ff';
+                const el = document.createElement('div');
+                el.className = `mc-gui p-3 flex items-center gap-4 ${unl ? '' : 'opacity-50 grayscale'}`;
+                el.innerHTML = `<div class="text-4xl ${unl ? 'trophy-'+t.type : ''}">${t.icon}</div>
+                    <div class="flex flex-col"><span class="font-bold text-xl" style="${unl ? 'color:'+col : ''}">${t.name}</span><span class="text-sm leading-tight text-gray-800">${unl ? t.desc : '????'}</span></div>`;
+                tList.appendChild(el);
+            });
+            showMenu('profile-menu');
+        }
+
+        // --- SISTEMA MUNDOS LIVRES (CUSTOM) ---
+        let selectedBiomeId = 'planicie';
+        function renderBiomeSelector() {
+            const container = document.getElementById('biome-selector');
+            container.innerHTML = '';
+            PHASES_DB.forEach(b => {
+                const btn = document.createElement('div');
+                btn.className = `mc-gui p-2 flex items-center gap-3 cursor-pointer transition-all ${selectedBiomeId === b.id ? 'border-green-500 bg-white/20 scale-[1.02]' : ''}`;
+                btn.onclick = () => { selectedBiomeId = b.id; renderBiomeSelector(); };
+                btn.innerHTML = `<span class="text-3xl">${b.icon}</span> <span class="text-xl font-bold">${b.name}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function createCustomWorld() {
+            let name = document.getElementById('custom-world-name').value.trim() || `Mundo Livre ${customWorlds.length + 1}`;
+            const biome = PHASES_DB.find(b => b.id === selectedBiomeId);
+            
+            const newWorld = {
+                id: Date.now(), name: name, biome: biome, score: 0, highScore: 0,
+                board: Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(null)), tray: [null, null, null]
+            };
+            customWorlds.push(newWorld);
+            localStorage.setItem('longblast_custom_worlds', JSON.stringify(customWorlds));
+            
+            document.getElementById('custom-world-name').value = '';
+            gameMode = 'custom';
+            loadGame(customWorlds.length - 1);
+        }
+
+        function renderCustomWorldsList() {
+            const list = document.getElementById('custom-worlds-list');
+            list.innerHTML = '';
+            if (customWorlds.length === 0) { list.innerHTML = '<p class="text-black text-center mt-4 text-xl">Nenhum mundo livre criado.</p>'; return; }
+            
+            customWorlds.forEach((w, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'mc-gui p-3 flex justify-between items-center cursor-pointer hover:bg-white/20';
+                btn.onclick = () => { gameMode = 'custom'; loadGame(index); };
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3"><span class="text-3xl">${w.biome.icon}</span>
+                        <div class="flex flex-col"><span class="font-bold text-xl">${w.name}</span><span class="text-sm text-gray-700">Tema: ${w.biome.name}</span></div>
+                    </div>
+                    <div class="text-right flex flex-col items-end"><span class="text-yellow-700 font-bold">⭐ ${w.highScore}</span>
+                        <button class="text-red-700 text-sm mt-1 z-10 font-bold px-2 bg-red-200 border border-red-700" onclick="deleteCustomWorld(event, ${index})">Apagar</button>
+                    </div>`;
+                list.appendChild(btn);
+            });
+        }
+
+        function deleteCustomWorld(e, index) {
+            e.stopPropagation();
+            if (confirm("Apagar este mundo para sempre?")) {
+                customWorlds.splice(index, 1);
+                localStorage.setItem('longblast_custom_worlds', JSON.stringify(customWorlds));
+                renderCustomWorldsList();
+            }
+        }
+
+        // --- SISTEMA CAMPANHA (FASES) ---
+        function renderPhasesList() {
+            const list = document.getElementById('phases-list');
+            list.innerHTML = '';
+            PHASES_DB.forEach((phase, index) => {
+                const isUnl = index <= playerProfile.unlockedPhaseIndex;
+                const st = playerProfile.phasesState[phase.id] || { highScore: 0 };
+                const btn = document.createElement('div');
+                btn.className = `mc-gui p-3 flex justify-between items-center ${isUnl ? 'cursor-pointer hover:bg-gray-300' : 'phase-locked'}`;
+                if(isUnl) btn.onclick = () => { gameMode = 'phase'; loadGame(index); };
+                btn.innerHTML = `<div class="flex items-center gap-3"><span class="text-3xl">${isUnl ? phase.icon : '🔒'}</span>
+                        <div class="flex flex-col"><span class="font-bold text-xl leading-none">${phase.name}</span><span class="text-sm text-gray-600 mt-1">Meta: ${phase.target} XP</span></div>
+                    </div><div class="text-right flex flex-col items-end"><span class="text-yellow-600 font-bold">⭐ ${st.highScore}</span>
+                    ${isUnl && index === playerProfile.unlockedPhaseIndex ? '<span class="text-xs text-red-600 animate-pulse mt-1">ATUAL</span>' : ''}</div>`;
+                list.appendChild(btn);
+            });
+        }
+
+        // --- CARREGAMENTO DO JOGO (COMUM) ---
+        function loadGame(index) {
+            currentIndex = index;
+            let state, title, targetTxt, bgClass;
+
+            if (gameMode === 'phase') {
+                const phase = PHASES_DB[index];
+                if (!playerProfile.phasesState[phase.id]) playerProfile.phasesState[phase.id] = { score: 0, highScore: 0, board: Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(null)), tray: [null,null,null] };
+                state = playerProfile.phasesState[phase.id];
+                title = `${phase.icon} ${phase.name}`;
+                targetTxt = `Meta: ${phase.target}`;
+                bgClass = phase.bgGame;
+            } else {
+                state = customWorlds[index];
+                title = `${state.biome.icon} ${state.name}`;
+                targetTxt = "Modo Livre";
+                bgClass = state.biome.bgGame;
+            }
+
+            changeBodyBackground(bgClass);
+            document.getElementById('game-area').className = `flex flex-col items-center h-full w-full hidden opacity-0 transition-opacity duration-500 ${bgClass}`;
+            document.getElementById('current-phase-name').innerText = title;
+            document.getElementById('phase-target-display').innerText = targetTxt;
+            document.getElementById('phase-high-score').innerText = state.highScore;
+
+            score = state.score;
+            board = (state.board && state.board.length===8) ? JSON.parse(JSON.stringify(state.board)) : Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(null));
+            trayPieces = (state.tray && state.tray.length===3) ? JSON.parse(JSON.stringify(state.tray)) : [null, null, null];
+            
+            if (trayPieces.every(p => p === null)) generateTray();
+            else { renderTrayPiece(0); renderTrayPiece(1); renderTrayPiece(2); }
+
+            updateScoreUI(); updateBoardUI(); showMenu('game-area'); checkGameOver();
+        }
+
+        function saveGameState() {
+            if (currentIndex === -1) return;
+            let state;
+            if (gameMode === 'phase') state = playerProfile.phasesState[PHASES_DB[currentIndex].id];
+            else state = customWorlds[currentIndex];
+
+            state.score = score;
+            if (score > state.highScore) state.highScore = score;
+            if (score > playerProfile.globalRecord) {
+                playerProfile.globalRecord = score;
+                if(playerProfile.globalRecord >= 5000) unlockTrophy('lenda');
+            }
+            state.board = board; state.tray = trayPieces;
+            
+            if (gameMode === 'custom') localStorage.setItem('longblast_custom_worlds', JSON.stringify(customWorlds));
+            saveProfile();
+        }
+
+        function exitGame() {
+            saveGameState();
+            if (gameMode === 'phase') showMenu('phases-menu');
+            else showMenu('custom-worlds-menu');
+        }
+
+        function respawnGame() {
+            let state;
+            if (gameMode === 'phase') state = playerProfile.phasesState[PHASES_DB[currentIndex].id];
+            else state = customWorlds[currentIndex];
+            
+            state.score = 0; state.board = Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(null)); state.tray = [null, null, null];
+            if (gameMode === 'custom') localStorage.setItem('longblast_custom_worlds', JSON.stringify(customWorlds));
+            saveProfile();
+            
+            document.getElementById('game-over').classList.add('hidden');
+            loadGame(currentIndex);
+        }
+
+        // --- SISTEMA DE TABULEIRO E PEÇAS ---
+        function createBoardCells() {
+            const b = document.getElementById('board-container'); b.innerHTML = '';
+            for (let r=0; r<BOARD_SIZE; r++) for (let c=0; c<BOARD_SIZE; c++) {
+                let cell = document.createElement('div'); cell.className = 'board-cell'; cell.dataset.r = r; cell.dataset.c = c; b.appendChild(cell);
+            }
+        }
+
+        function generatePiece() {
+            const raw = RAW_SHAPES[Math.floor(Math.random() * RAW_SHAPES.length)];
+            const mat = MATERIALS[Math.floor(Math.random() * MATERIALS.length)];
+            let minR=Infinity, minC=Infinity; raw.forEach(b => { if(b.r<minR)minR=b.r; if(b.c<minC)minC=b.c; });
+            const norm = raw.map(b => ({ r: b.r-minR, c: b.c-minC }));
+            let maxR=-Infinity, maxC=-Infinity; norm.forEach(b => { if(b.r>maxR)maxR=b.r; if(b.c>maxC)maxC=b.c; });
+            return { shape: norm, material: mat, width: (maxC+1)*CELL_SIZE, height: (maxR+1)*CELL_SIZE };
+        }
+
+        function generateTray() {
+            if (trayPieces.filter(p => p===null).length === 3) {
+                for (let i=0; i<3; i++) { trayPieces[i] = generatePiece(); renderTrayPiece(i); }
+                saveGameState();
+            }
+            checkGameOver();
+        }
+
+        function renderTrayPiece(index) {
+            const cont = document.getElementById(`tray-${index}`); cont.innerHTML = '';
+            const p = trayPieces[index]; if (!p) return;
+            const div = document.createElement('div'); div.className = 'piece-container'; div.style.width=`${p.width}px`; div.style.height=`${p.height}px`;
+            p.shape.forEach(b => {
+                const el = document.createElement('div'); el.className=`mc-block mat-${p.material} absolute`;
+                el.style.width=`${CELL_SIZE}px`; el.style.height=`${CELL_SIZE}px`; el.style.left=`${b.c*CELL_SIZE}px`; el.style.top=`${b.r*CELL_SIZE}px`; div.appendChild(el);
+            });
+            cont.appendChild(div);
+        }
+
+        // --- DRAG & DROP ---
+        function setupInputEvents() {
+            for (let i=0; i<3; i++) document.getElementById(`tray-${i}`).addEventListener('pointerdown', e => startDrag(e, i));
+            document.addEventListener('pointermove', onDragMove); document.addEventListener('pointerup', onDragEnd);
+            document.getElementById('board-container').addEventListener('click', onBoardClick);
+        }
+
+        function startDrag(e, i) {
+            if (!isGameRunning || activeTool || !trayPieces[i]) return;
+            draggingIndex = i; const p = trayPieces[i]; const trayEl = document.getElementById(`tray-${i}`);
+            trayEl.classList.add('dragging');
+            const ghost = document.getElementById('drag-ghost'); ghost.innerHTML = ''; ghost.style.width=`${p.width}px`; ghost.style.height=`${p.height}px`;
+            p.shape.forEach(b => {
+                const el = document.createElement('div'); el.className=`mc-block mat-${p.material} absolute`;
+                el.style.width=`${CELL_SIZE}px`; el.style.height=`${CELL_SIZE}px`; el.style.left=`${b.c*CELL_SIZE}px`; el.style.top=`${b.r*CELL_SIZE}px`; ghost.appendChild(el);
+            });
+            ghost.style.display = 'block'; moveGhost(e.clientX, e.clientY);
+        }
+        function moveGhost(x, y) { if(draggingIndex===-1)return; const g=document.getElementById('drag-ghost'); g.style.left=`${x-(trayPieces[draggingIndex].width/2)}px`; g.style.top=`${y-trayPieces[draggingIndex].height-50}px`; }
+        function onDragMove(e) { if(draggingIndex===-1)return; e.preventDefault(); moveGhost(e.clientX, e.clientY); }
+        function checkValidDrop(x, y) {
+            const p = trayPieces[draggingIndex]; const rect = document.getElementById('board-container').getBoundingClientRect();
+            const c = Math.round((x - rect.left)/CELL_SIZE); const r = Math.round((y - rect.top)/CELL_SIZE);
+            let valid = true;
+            for (let b of p.shape) { const br=r+b.r, bc=c+b.c; if(br<0||br>=BOARD_SIZE||bc<0||bc>=BOARD_SIZE || board[br][bc]!==null) { valid=false; break; } }
+            return { valid, r, c };
+        }
+        function onDragEnd(e) {
+            if (draggingIndex===-1) return;
+            const p = trayPieces[draggingIndex]; const trayEl = document.getElementById(`tray-${draggingIndex}`);
+            const drop = checkValidDrop(e.clientX-(p.width/2), e.clientY-p.height-50);
+            if (drop.valid) {
+                p.shape.forEach(b => board[drop.r+b.r][drop.c+b.c] = p.material); updateBoardUI();
+                trayPieces[draggingIndex] = null; trayEl.innerHTML = '';
+                
+                playerProfile.stats.blocksPlaced++; if (playerProfile.stats.blocksPlaced === 1) unlockTrophy('iniciante'); saveProfile();
+                updateScore(p.shape.length); checkLines(); saveGameState(); setTimeout(generateTray, 300);
+            }
+            trayEl.classList.remove('dragging'); document.getElementById('drag-ghost').style.display='none'; draggingIndex=-1;
+        }
+
+        // --- LÓGICA CORE ---
+        function updateBoardUI() {
+            const bEl = document.getElementById('board-container');
+            bEl.querySelectorAll('.mc-block').forEach(b => { if(!b.classList.contains('breaking') && !b.classList.contains('exploding')) b.remove(); });
+            for(let r=0;r<BOARD_SIZE;r++) for(let c=0;c<BOARD_SIZE;c++) if(board[r][c]) {
+                const el = document.createElement('div'); el.className=`mc-block mat-${board[r][c]} absolute`;
+                el.style.width=`${CELL_SIZE}px`; el.style.height=`${CELL_SIZE}px`; el.style.left=`${c*CELL_SIZE}px`; el.style.top=`${r*CELL_SIZE}px`;
+                el.dataset.r=r; el.dataset.c=c; bEl.appendChild(el);
+            }
+        }
+
+        function checkLines() {
+            let rClear=[], cClear=[];
+            for(let r=0;r<BOARD_SIZE;r++) if(board[r].every(v=>v!==null)) rClear.push(r);
+            for(let c=0;c<BOARD_SIZE;c++) { let full=true; for(let r=0;r<BOARD_SIZE;r++) if(!board[r][c]){full=false;break;} if(full) cClear.push(c); }
+            const total = rClear.length + cClear.length;
+            if (total>0) {
+                updateScore(total*10 + ((total-1)*10));
+                playerProfile.stats.linesCleared+=total; if(playerProfile.stats.linesCleared>=20) unlockTrophy('construtor'); saveProfile();
+                let rem=[]; rClear.forEach(r=>{for(let c=0;c<BOARD_SIZE;c++)rem.push({r,c})}); cClear.forEach(c=>{for(let r=0;r<BOARD_SIZE;r++)rem.push({r,c})});
+                rem.forEach(pos => {
+                    if(board[pos.r][pos.c]) {
+                        board[pos.r][pos.c]=null; const el=document.querySelector(`.mc-block[data-r="${pos.r}"][data-c="${pos.c}"]`);
+                        if(el){ el.classList.add('breaking'); setTimeout(()=>el.remove(),300); }
+                    }
+                });
+                saveGameState();
+            }
+        }
+
+        function toggleTool(name) {
+            const btP=document.getElementById('btn-pickaxe'), btT=document.getElementById('btn-tnt');
+            if (activeTool===name) { activeTool=null; btP.classList.remove('active','border-yellow-400'); btT.classList.remove('active','border-yellow-400'); }
+            else if (score >= TOOLS[name].cost) {
+                activeTool=name; btP.classList.toggle('active',name==='pickaxe'); btP.classList.toggle('border-yellow-400',name==='pickaxe');
+                btT.classList.toggle('active',name==='tnt'); btT.classList.toggle('border-yellow-400',name==='tnt');
+            }
+        }
+
+        function onBoardClick(e) {
+            if(!activeTool)return; const cell = e.target.closest('.board-cell, .mc-block'); if(!cell)return;
+            let t=cell; if(cell.classList.contains('mc-block')){ const rect=document.getElementById('board-container').getBoundingClientRect(); t={dataset:{r:Math.floor((e.clientY-rect.top)/CELL_SIZE),c:Math.floor((e.clientX-rect.left)/CELL_SIZE)}}; }
+            const r=parseInt(t.dataset.r), c=parseInt(t.dataset.c); if(!isNaN(r)&&!isNaN(c)) {
+                const tool=TOOLS[activeTool]; const rad=tool.cost===150?1:0; let dest=false;
+                for(let rr=r-rad;rr<=r+rad;rr++) for(let cc=c-rad;cc<=c+rad;cc++) if(rr>=0&&rr<BOARD_SIZE&&cc>=0&&cc<BOARD_SIZE&&board[rr][cc]) {
+                    board[rr][cc]=null; dest=true; const el=document.querySelector(`.mc-block[data-r="${rr}"][data-c="${cc}"]`);
+                    if(el){el.className+=activeTool==='tnt'?' exploding':' breaking'; setTimeout(()=>el.remove(),400);}
+                }
+                if(dest){
+                    if(activeTool==='pickaxe'){playerProfile.stats.pickaxeUsed++;unlockTrophy('minerador');} else {playerProfile.stats.tntUsed++;unlockTrophy('demolicao');} saveProfile();
+                    updateScore(-tool.cost); toggleTool(activeTool); saveGameState(); setTimeout(updateBoardUI,450); setTimeout(checkGameOver,500);
+                }
+            }
+        }
+
+        function updateScore(pts) {
+            score+=pts; if(pts>0){playerProfile.totalXP+=pts; saveProfile();}
+            if(gameMode==='phase' && currentIndex<PHASES_DB.length-1) {
+                const phase = PHASES_DB[currentIndex];
+                if(score>=phase.target && playerProfile.unlockedPhaseIndex===currentIndex) {
+                    playerProfile.unlockedPhaseIndex++; const nP=PHASES_DB[currentIndex+1];
+                    showNotification(nP.icon,'Nova Fase Liberada!',nP.name,'fase');
+                    if(nP.id==='deserto')unlockTrophy('viajante'); saveProfile();
+                }
+            }
+            updateScoreUI();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score').innerText = score;
+            let state = gameMode==='phase' ? playerProfile.phasesState[PHASES_DB[currentIndex].id] : customWorlds[currentIndex];
+            if(score>state.highScore){ state.highScore=score; document.getElementById('phase-high-score').innerText=score; }
+            
+            let maxXP = 150;
+            if(gameMode==='phase') { const tgt=PHASES_DB[currentIndex].target; if(score<tgt) maxXP=tgt; }
+            document.getElementById('xp-bar').style.width = `${Math.min((score/maxXP)*100, 100)}%`;
+
+            document.getElementById('btn-pickaxe').disabled = score<TOOLS.pickaxe.cost; document.getElementById('btn-tnt').disabled = score<TOOLS.tnt.cost;
+            if(score<TOOLS.pickaxe.cost && activeTool==='pickaxe') toggleTool('pickaxe'); if(score<TOOLS.tnt.cost && activeTool==='tnt') toggleTool('tnt');
+        }
+
+        function checkGameOver() {
+            let has=false;
+            for(let i=0;i<3;i++) {
+                if(!trayPieces[i])continue;
+                for(let r=0;r<BOARD_SIZE;r++) {
+                    for(let c=0;c<BOARD_SIZE;c++) {
+                        let val=true; for(let b of trayPieces[i].shape) if(r+b.r<0||r+b.r>=BOARD_SIZE||c+b.c<0||c+b.c>=BOARD_SIZE||board[r+b.r][c+b.c]){val=false;break;}
+                        if(val){has=true;break;}
+                    } if(has)break;
+                } if(has)break;
+            }
+            if(!has && score<TOOLS.pickaxe.cost) { isGameRunning=false; document.getElementById('death-score').innerText=score; document.getElementById('game-over').classList.remove('hidden'); }
+        }
+
+        init();
+    </script>
+</body>
+</html>
